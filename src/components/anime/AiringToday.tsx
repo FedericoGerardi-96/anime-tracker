@@ -86,6 +86,7 @@ export default function AiringToday({
           {displayed.map((anime, index) => (
             <Link
               key={anime.mal_id}
+              prefetch={false}
               href={`/anime/${anime.mal_id}-${slugify(anime.title_english || anime.title)}`}
               className="group cursor-pointer"
             >

@@ -70,7 +70,7 @@ export default function ListHeroClient({ tab, listId, title, description, covers
           <h2 className="break-words text-lg font-bold">{result.item.title}</h2>
           <p className="mt-1 text-xs text-muted-foreground">{result.item.total ? result.item.total + ' episodios' : 'Total de episodios sin confirmar'} · elegido entre {result.count} anime pendientes o sin estado</p>
         </div>
-        <Link href={'/anime/' + result.item.malId + '-' + slugify(result.item.title)} className={button + ' bg-primary text-primary-foreground'}>Ver anime</Link>
+        <Link prefetch={false} href={'/anime/' + result.item.malId + '-' + slugify(result.item.title)} className={button + ' bg-primary text-primary-foreground'}>Ver anime</Link>
         <button type="button" onClick={draw} disabled={pending} className={button + ' text-muted-foreground hover:text-primary'}>Tirar de nuevo</button>
       </section>}
     </div>

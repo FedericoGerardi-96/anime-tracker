@@ -19,7 +19,7 @@ export default async function CharactersPage({
         <nav className="mb-8 flex gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground">
           <Link href="/anime">Anime</Link>
           <span aria-hidden="true">/</span>
-          <Link href={`/anime/${slug}`}>Volver a la ficha</Link>
+          <Link prefetch={false} href={`/anime/${slug}`}>Volver a la ficha</Link>
           <span aria-hidden="true">/</span>
           <span className="text-foreground">Personajes</span>
         </nav>

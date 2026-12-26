@@ -39,10 +39,10 @@ test('elige la próxima desde ahora, omite pasado/estimaciones y avanza al vence
 test('el modo público consulta el futuro sin restringir temporada ni biblioteca', async () => {
   const getNext = service(async (_provider, _scope, _url, options) => {
     const body = JSON.parse(options.body);
-    assert.equal(body.variables.start, Math.floor(now / 60000) * 60);
+    assert.equal(body.variables.start, Math.floor(now / 1800000) * 1800);
     assert.doesNotMatch(body.query, /season|idMal:|airingAt_lesser/);
-    assert.equal(options.next.revalidate, 60);
-    return { data: Object.fromEntries([1, 2, 3, 4].map((i) => [`p${i}`, {
+    assert.equal(options.next.revalidate, 1800);
+    return { data: Object.fromEntries([1].map((i) => [`p${i}`, {
       pageInfo: { hasNextPage: true },
       airingSchedules: i === 1 ? [{ id: 1, airingAt: now / 1000 + 3600, episode: 3, media: { idMal: null, isAdult: false, title: { romaji: 'Public release' } } }] : [],
     }])) };

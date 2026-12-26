@@ -248,6 +248,7 @@ export default async function CharacterPage({
                 {character.appearances.map((media) => (
                   <Link
                     key={`${media.type}-${media.malId}`}
+                    prefetch={false}
                     href={`/${media.type.toLowerCase()}/${media.malId}-${slugify(media.title)}`}
                     className="group"
                   >

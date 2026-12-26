@@ -127,6 +127,7 @@ export default function CharactersClient({
             </div>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-1">
               <Link
+                prefetch={false}
                 href={`/characters/${selected.provider === "myanimelist" ? `mal-${selected.malId ?? selected.id}` : selected.id}-${slugify(selected.name)}`}
                 className="rounded-xl bg-primary px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-primary-foreground"
               >

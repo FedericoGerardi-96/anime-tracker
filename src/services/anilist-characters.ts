@@ -124,7 +124,7 @@ const fetchCharacterPage = unstable_cache(async (malId: number, page: number, pr
       return { characters: all.slice(start, start + 24), hasNextPage: all.length > start + 24 };
     } catch { throw new CharacterProviderUnavailableError(); }
   }
-}, ['anime-character-page-v3'], { revalidate: 3600 });
+}, ['anime-character-page-v3'], { revalidate: 21600 });
 
 export async function getAnimeCharactersPage(malId: number, page = 1): Promise<CharacterSearchResult> {
   const safePage = Number.isSafeInteger(page) && page > 0 ? page : 1;
@@ -164,10 +164,10 @@ const CHARACTER_DETAIL_QUERY = `
   }
 `;
 
-async function anilistRequest<T>(query: string, variables: Record<string, string | number>): Promise<T> {
+async function anilistRequest<T>(query: string, variables: Record<string, string | number>, revalidate = 21600): Promise<T> {
   return providerRead<T>('anilist', 'characters', ANILIST_ENDPOINT, {
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ query, variables }), cache: "no-store", signal: AbortSignal.timeout(5000),
+    body: JSON.stringify({ query, variables }), next: { revalidate },
   });
 
 }
@@ -238,10 +238,12 @@ const CHARACTER_SEARCH_QUERY = `
 `;
 
 export async function searchCharacters(search: string, page = 1): Promise<CharacterSearchResult> {
-  if (!search.trim()) return { characters: [], hasNextPage: false };
-  if (await getCatalogProvider() === 'myanimelist') return scrapeMalCharacterSearch(search.trim());
+  // Normalized so suggestions and results for the same text share the cache.
+  search = search.trim().replace(/\s+/g, ' ').toLowerCase();
+  if (!search) return { characters: [], hasNextPage: false };
+  if (await getCatalogProvider() === 'myanimelist') return scrapeMalCharacterSearch(search);
   {
-    const payload = await anilistRequest<AniListSearchResponse>(CHARACTER_SEARCH_QUERY, { search: search.trim(), page });
+    const payload = await anilistRequest<AniListSearchResponse>(CHARACTER_SEARCH_QUERY, { search, page }, 3600);
     if (!payload.data?.Page || payload.errors?.length) throw new CharacterProviderUnavailableError();
     return {
       hasNextPage: payload.data.Page.pageInfo.hasNextPage,

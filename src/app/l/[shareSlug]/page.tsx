@@ -97,7 +97,7 @@ export default async function SharedListPage({ params, searchParams }: Props) {
         const titlePath = `/${item.type}/${item.malId}-${slugify(item.title)}`;
         const saved = progressById.get(item.mediaId);
         return <li key={item.id} className="min-w-0 space-y-2.5">
-          <Link href={titlePath} aria-label={item.title} className={styles.posterLink}>
+          <Link prefetch={false} href={titlePath} aria-label={item.title} className={styles.posterLink}>
             <span className={styles.poster}>
               {item.image && <Image src={item.image} alt="" fill sizes="(min-width: 1280px) 212px, (min-width: 640px) 28vw, 46vw" className="object-cover" />}
               <span aria-hidden="true" className={styles.number}>{String((page - 1) * SHARED_LIST_PAGE_SIZE + index + 1).padStart(2, '0')}</span>

@@ -55,7 +55,7 @@ export default function LibraryTable({ rows }: { rows: LibraryRow[] }) {
           const link = safeWatchLink(row.watchLink);
           const scoreColor = row.score != null && row.score > 0 ? row.score >= 8 ? 'var(--score-high)' : row.score >= 6 ? 'var(--score-mid)' : 'var(--score-low)' : 'var(--muted-foreground)';
           return <tr key={row.id}>
-            <td><Link href={'/' + row.type + '/' + row.malId + '-' + slugify(row.title)} className="group flex items-center gap-3">
+            <td><Link prefetch={false} href={'/' + row.type + '/' + row.malId + '-' + slugify(row.title)} className="group flex items-center gap-3">
               <div className="relative h-[76px] w-[52px] shrink-0 overflow-hidden rounded-lg bg-muted">{row.image && <Image src={row.image} alt="" fill sizes="52px" className="object-cover" />}</div>
               <div className="min-w-0"><span className="text-sm font-semibold group-hover:text-primary">{row.title}</span><span className="mt-1 block text-xs text-muted-foreground">{formatLabel(row.type,row.format)}</span></div>
             </Link></td>

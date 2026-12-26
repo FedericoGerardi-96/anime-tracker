@@ -14,7 +14,7 @@ function AiringRow({ event }: Readonly<{ event: PublicHomeAiring }>) {
       <div className="flex min-w-0 items-start gap-3">
         <HomeAiringCover src={event.coverImage} />
         <div className="min-w-0">
-          {event.malId ? <Link href={`/anime/${event.malId}-${slugify(event.title)}`} className="block break-words text-sm font-bold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{event.title}</Link> : <span className="block break-words text-sm font-bold">{event.title}</span>}
+          {event.malId ? <Link prefetch={false} href={`/anime/${event.malId}-${slugify(event.title)}`} className="block break-words text-sm font-bold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">{event.title}</Link> : <span className="block break-words text-sm font-bold">{event.title}</span>}
           <p className="mt-0.5 text-xs text-muted-foreground">Episodio {event.episode}</p>
         </div>
       </div>

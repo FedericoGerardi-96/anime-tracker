@@ -1,5 +1,37 @@
 # Estado de AniTrack y continuidad entre chats
 
+### Llamadas repetidas en personajes, fichas y búsquedas · 26 de diciembre de 2026
+
+Revisión acotada de Inicio, listados, fichas, personajes y Mis listas. Mis listas consulta solo Supabase.
+
+- La búsqueda y el perfil de personajes no tenían caché en ninguno de los dos proveedores. Ahora la búsqueda dura una hora; el perfil, la galería y el elenco, seis. Con MAL, perfil y galería se leen a la vez y un fallo de la galería no queda guardado. Los enlaces a personajes usan `prefetch={false}`.
+- Con MAL, la ficha pedía dos veces el mismo título (datos y recomendaciones). Ahora es una sola lectura, con caché de seis horas.
+- Las sugerencias de MAL y de personajes comparten la consulta con la primera página de resultados.
+- El título de la página de elenco usa el proveedor elegido y reutiliza la ficha.
+- Inicio responde sin esperar el descubrimiento de lecturas en MAL. Se ejecuta con `after` y lo encontrado aparece en la visita siguiente.
+- `readInBatches` lee hasta seis tandas a la vez. Volver a la pestaña refresca la sincronización una sola vez.
+
+Medido sobre el build de producción en Edge con proveedores y cuenta simulados: buscar un personaje y Enter pasó de 2 a 1 llamada, repetir un perfil de 1 (AniList) o 2 (MAL) a 0, y la ficha de MAL de 2 a 1 lectura de la API. Pasaron TypeScript, ESLint sin errores, el build y 122 pruebas; 7 omitidas requieren PGlite externo. La lectura unificada de MAL no se probó contra la API real. Queda sin cambiar que cada enlace del menú precargado verifique la sesión en el proxy: ocurre en segundo plano y no consume cuota de AniList ni MAL.
+
+### Cuota de AniList en Inicio, búsqueda y calendario · 26 de diciembre de 2026
+
+AniList descuenta una unidad de cuota por cada campo raíz de la consulta, incluidos los alias. Se comprobó contra la API el mismo día: `x-ratelimit-limit` es 30 por minuto, una consulta con 4 alias `Page` bajó el restante en 4, una con 10 lo bajó en 10 y una con 25 produjo el 429. Agrupar con alias reduce solicitudes HTTP, no cuota.
+
+Con sesión, Inicio y Calendario pedían un alias por anime de la biblioteca, sin caché. Una biblioteca de 100 títulos costaba más de 100 unidades por visita, por lo que Inicio agotaba el minuto y el aviso aparecía en la búsqueda siguiente. Además, cada enlace visible a una ficha se precargaba y ejecutaba `generateMetadata`, con una consulta `Detail` por card. No había un bucle.
+
+Cambios:
+
+- Las próximas emisiones de la biblioteca usan un solo `Page` con `idMal_in`, sin títulos finalizados ni cancelados, paginado solo si hay más de 50. «Seguir viendo» y el panel de horarios comparten la lectura. Caché de 30 minutos.
+- Los horarios públicos piden una página por vez y comparten caché de 30 minutos entre visitantes.
+- Las sugerencias y la primera página de resultados hacen la misma consulta; Enter la reutiliza. La búsqueda ignora mayúsculas y espacios sobrantes.
+- Los enlaces a fichas usan `prefetch={false}`. Las cards nuevas deben mantenerlo.
+- Las lecturas cacheables simultáneas e idénticas se comparten en `provider-request.ts`. Catálogo se cachea una hora y ficha seis horas.
+- El descubrimiento de lecturas de Inicio consulta solo MAL y ya no recurre a AniList.
+
+Decisión: las próximas emisiones de la biblioteca dejaron de ser `no-store`. La entrada contiene horarios públicos, la clave es la lista exacta de ID MAL y no incluye datos del usuario ni progreso.
+
+Medición sobre el build de producción en Edge, con cuenta, proveedores y límite de 30 simulados y biblioteca de 100 anime, en unidades de cuota: Inicio pasó de 113 a 2, buscar y Enter de 10 a 1, Calendario de 203 a 3. Al repetir el recorrido con la caché vigente, cero. Con el límite activo, la versión anterior reprodujo el aviso en la primera búsqueda y la nueva no. Las dos consultas nuevas de Inicio se validaron contra la API real. Pasaron TypeScript, ESLint sin errores en los archivos afectados, el build y 122 pruebas; se omitieron 7 que requieren PGlite externo. Falta desplegar y comprobar con una cuenta real.
+
 ### Reutilización de etiquetas en Hentai · 25 de noviembre de 2026
 
 Los formularios de alta y edición muestran las etiquetas guardadas en la colección debajo del campo. Seleccionar una la agrega al título, limpia el texto del campo y marca la opción con el color primario y una tilde. La «×» la quita del título y permite volver a seleccionarla. El botón «+» y Enter siguen disponibles para crear etiquetas propias.

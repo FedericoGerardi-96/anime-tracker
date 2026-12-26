@@ -122,11 +122,12 @@ test('el panel personal muestra todas las series de hoy y elige la próxima de l
 
 test('valida las emisiones personales y conserva temporada y año del proveedor', async () => {
   const { parsePersonalNextAirings } = await import('../src/lib/home-airing.ts');
-  const media = { season: 'WINTER', seasonYear: 2027, title: { english: null, romaji: 'Una serie' }, coverImage: { medium: 'https://s4.anilist.co/cover.jpg' }, nextAiringEpisode: { airingAt: 2000, episode: 2 } };
-  const result = parsePersonalNextAirings({ data: { m0: { media: [media] }, m1: { media: [] } } }, [42, 43]);
+  const media = { idMal: 42, isAdult: false, season: 'WINTER', seasonYear: 2027, title: { english: null, romaji: 'Una serie' }, coverImage: { medium: 'https://s4.anilist.co/cover.jpg' }, nextAiringEpisode: { airingAt: 2000, episode: 2 } };
+  const { events: result, hasNextPage } = parsePersonalNextAirings({ data: { Page: { pageInfo: { hasNextPage: true }, media: [media, media, { ...media, idMal: 99 }] } } }, [42, 43]);
+  assert.equal(hasNextPage, true);
   assert.equal(result.length, 1);
   assert.equal(result[0].id, 42);
   assert.equal(result[0].season, 'WINTER');
   assert.equal(result[0].coverImage, 'https://s4.anilist.co/cover.jpg');
-  assert.throws(() => parsePersonalNextAirings({ data: { m0: { media: [{ ...media, nextAiringEpisode: { airingAt: 0, episode: 1 } }] } } }, [42]));
+  assert.throws(() => parsePersonalNextAirings({ data: { Page: { pageInfo: { hasNextPage: false }, media: [{ ...media, nextAiringEpisode: { airingAt: 0, episode: 1 } }] } } }, [42]));
 });

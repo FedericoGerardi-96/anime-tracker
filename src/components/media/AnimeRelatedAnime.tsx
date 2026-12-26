@@ -17,7 +17,7 @@ export default async function AnimeRelatedAnime({ malId }: { malId: number }) {
     <div className="grid gap-3 sm:grid-cols-2">
       {related.map(item => {
         const status = libraryStatuses.find(value => value.value === statuses?.get(item.malId));
-        return <Link key={item.malId} href={`/anime/${item.malId}-${slugify(item.title)}`} className="group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-3 hover:border-primary/50">
+        return <Link key={item.malId} prefetch={false} href={`/anime/${item.malId}-${slugify(item.title)}`} className="group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-3 hover:border-primary/50">
           <div className="relative h-24 w-17 shrink-0 overflow-hidden rounded-lg bg-muted"><Image src={item.image || '/placeholder-cover.svg'} alt="" fill sizes="68px" className="object-cover" /></div>
           <div className="min-w-0 self-center">
             <p className="text-[10px] font-bold uppercase tracking-wide text-primary">{formatLabel('anime', item.format)} · {item.relation}</p>

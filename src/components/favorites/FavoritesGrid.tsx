@@ -201,6 +201,7 @@ export default function FavoritesGrid({ favorites }: Readonly<FavoritesGridProps
                   {/* Quick View overlay */}
                   <div className="absolute bottom-4 left-4 right-4 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
                     <Link
+                      prefetch={false}
                       href={`/${media.type || "anime"}/${media.mal_id}`}
                       className="block text-center w-full bg-white text-slate-900 font-bold py-3 rounded-xl uppercase text-[10px] tracking-widest shadow-xl hover:bg-slate-200 transition-colors"
                     >
@@ -277,6 +278,7 @@ export default function FavoritesGrid({ favorites }: Readonly<FavoritesGridProps
                       <QuickStatusSelect compact mediaId={media.id} malId={media.mal_id} mediaType={media.type as 'anime' | 'manga'} initialStatus={progress?.status} currentEpisode={progress?.current_episode ?? 0} />
                     </div>
                     <Link
+                      prefetch={false}
                       href={`/${media.type || "anime"}/${media.mal_id}`}
                       className="text-foreground font-bold text-base leading-tight hover:text-primary transition-colors block truncate"
                     >

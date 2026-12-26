@@ -51,7 +51,7 @@ export default async function HomeWatching() {
             const { media, episode } = entry;
             const total = typeof media.total_units === "number" && media.total_units > 0 ? media.total_units : null;
             return (
-              <Link key={entry.id} href={`/anime/${media.mal_id}-${slugify(media.title)}`} className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
+              <Link key={entry.id} prefetch={false} href={`/anime/${media.mal_id}-${slugify(media.title)}`} className="group flex items-center gap-4 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
                 <div className="relative h-28 w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-muted sm:h-32 sm:w-20">
                   {media.image && <Image src={media.image} alt="" fill sizes="(min-width: 640px) 80px, 72px" className="object-cover" />}
                 </div>

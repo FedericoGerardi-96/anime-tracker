@@ -72,7 +72,7 @@ export default function LibraryEditorForm({ row, initialSnapshot, open, onClose,
     <aside className="ml-auto h-full w-full max-w-lg overflow-y-auto border-l border-border bg-background p-5 sm:p-6" onClick={event => event.stopPropagation()}>
       <header className="mb-8 flex items-start gap-3">
         {row.image && <div className="relative h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-muted"><Image src={row.image} alt="" fill sizes="64px" className="object-cover" /></div>}
-        <div className="min-w-0 flex-1"><h2 className="break-words text-xl font-bold">{row.title}</h2><Link href={'/' + row.type + '/' + row.malId + '-' + slugify(row.title)} className="mt-2 inline-block text-sm text-primary">Ver ficha →</Link></div>
+        <div className="min-w-0 flex-1"><h2 className="break-words text-xl font-bold">{row.title}</h2><Link prefetch={false} href={'/' + row.type + '/' + row.malId + '-' + slugify(row.title)} className="mt-2 inline-block text-sm text-primary">Ver ficha →</Link></div>
         <button type="button" onClick={onClose} aria-label="Cerrar editor" className={square}>×</button>
       </header>
       {snapshot && <div className="space-y-6">

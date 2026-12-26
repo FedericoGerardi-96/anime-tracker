@@ -25,6 +25,7 @@ function DetailRecommendationList({
         {recommendations.map(({ entry }) => (
           <Link
             key={entry.mal_id}
+            prefetch={false}
             href={`/${mediaType}/${entry.mal_id}-${slugify(entry.title)}`}
             className="group cursor-pointer"
           >

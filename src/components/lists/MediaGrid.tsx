@@ -39,7 +39,7 @@ export default function MediaGrid({ items, searchQuery, activeTabLabel, selected
           key={item.id}
           className='group relative bg-slate-900/40 rounded-2xl overflow-hidden shadow-xl border border-white/5 hover:border-primary/50 transition-all hover:scale-[1.02]'
         >
-          <Link href={`/${item.media.type || 'anime'}/${item.media.mal_id}-${slugify(item.media.title)}`} className='block'>
+          <Link prefetch={false} href={`/${item.media.type || 'anime'}/${item.media.mal_id}-${slugify(item.media.title)}`} className='block'>
           <div className='aspect-2/3 relative'>
             {item.media.image ? <Image
               src={item.media.image}

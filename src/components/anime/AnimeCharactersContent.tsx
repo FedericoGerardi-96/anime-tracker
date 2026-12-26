@@ -27,6 +27,7 @@ export default async function AnimeCharactersContent({
           guardado en AniTrack. Probá nuevamente más tarde.
         </p>
         <Link
+          prefetch={false}
           href={`/anime/${slug}`}
           className="mt-6 rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
         >

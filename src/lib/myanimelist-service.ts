@@ -44,7 +44,7 @@ function getClientId(): string {
   return clientId;
 }
 
-async function malFetch<T>(path: string, searchParams?: Record<string, string | number>): Promise<T> {
+async function malFetch<T>(path: string, searchParams?: Record<string, string | number>, revalidate = 3600): Promise<T> {
   const url = new URL(`${MAL_API_BASE}${path}`);
   for (const [key, value] of Object.entries(searchParams ?? {})) {
     url.searchParams.set(key, String(value));
@@ -55,7 +55,7 @@ async function malFetch<T>(path: string, searchParams?: Record<string, string | 
       "X-MAL-CLIENT-ID": getClientId(),
       Accept: "application/json",
     },
-    next: { revalidate: 3600 },
+    next: { revalidate },
   });
 
 }
@@ -274,13 +274,18 @@ export function mapMalMangaToCatalog(manga: MalMangaNode): CatalogManga {
   };
 }
 
+// Details and recommendations share one request (and one cache entry) per title.
+const RECOMMENDATION_FIELDS = "recommendations{main_picture,alternative_titles}";
+const fetchMalAnime = (id: number) => malFetch<MalAnimeNode>(`/anime/${id}`, { fields: `${ANIME_LIST_FIELDS},num_scoring_users,end_date,average_episode_duration,${RECOMMENDATION_FIELDS}` }, 21600);
+const fetchMalManga = (id: number) => malFetch<MalMangaNode>(`/manga/${id}`, { fields: `${MANGA_LIST_FIELDS},end_date,${RECOMMENDATION_FIELDS}` }, 21600);
+
 export async function getMalAnimeById(id: number): Promise<CatalogAnime> {
-  const anime = await malFetch<MalAnimeNode>(`/anime/${id}`, { fields: `${ANIME_LIST_FIELDS},num_scoring_users,recommendations,end_date,average_episode_duration` });
+  const anime = await fetchMalAnime(id);
   return mapMalAnimeToCatalog(anime);
 }
 
 export async function getMalAnimeRecommendations(id: number): Promise<CatalogRecommendation[]> {
-  const anime = await malFetch<MalAnimeNode>(`/anime/${id}`, { fields: "recommendations{main_picture,alternative_titles}" });
+  const anime = await fetchMalAnime(id);
   return (anime.recommendations ?? []).map(({ node, num_recommendations }) => ({
     entry: { mal_id: node.id, title: node.alternative_titles?.en?.trim() || node.title, images: { webp: { image_url: node.main_picture?.medium || node.main_picture?.large || "" } } },
     votes: num_recommendations,
@@ -318,12 +323,12 @@ export async function getMalMangaCatalog(options: MalMangaCatalogOptions = {}): 
 }
 
 export async function getMalMangaById(id: number): Promise<CatalogManga> {
-  const manga = await malFetch<MalMangaNode>(`/manga/${id}`, { fields: `${MANGA_LIST_FIELDS},recommendations,end_date` });
+  const manga = await fetchMalManga(id);
   return mapMalMangaToCatalog(manga);
 }
 
 export async function getMalMangaRecommendations(id: number): Promise<CatalogRecommendation[]> {
-  const manga = await malFetch<MalMangaNode>(`/manga/${id}`, { fields: "recommendations{main_picture,alternative_titles}" });
+  const manga = await fetchMalManga(id);
   return (manga.recommendations ?? []).map(({ node, num_recommendations }) => ({
     entry: { mal_id: node.id, title: node.alternative_titles?.en?.trim() || node.title, images: { webp: { image_url: node.main_picture?.medium || node.main_picture?.large || "" } } },
     votes: num_recommendations,

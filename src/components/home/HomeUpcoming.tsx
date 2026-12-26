@@ -53,6 +53,7 @@ export default async function HomeUpcoming() {
             return (
               <Link
                 key={anime.mal_id}
+                prefetch={false}
                 href={`/anime/${anime.mal_id}-${slugify(title)}`}
                 className="group min-w-0 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
               >

@@ -205,7 +205,7 @@ function Watching({ summary, canView, own }: Readonly<{ summary: AnimeProfileSum
               const width = total ? Math.min(100, 100 * anime.current_episode / total) : 0;
               return (
                 <li key={anime.mal_id}>
-                  <Link className={styles.watchingRow} href={`/anime/${anime.mal_id}-${slugify(anime.title)}`}>
+                  <Link className={styles.watchingRow} prefetch={false} href={`/anime/${anime.mal_id}-${slugify(anime.title)}`}>
                     <span className={styles.thumb}><ProfileCover src={anime.image} /></span>
                     <span className={styles.watchingName}>
                       <strong>{anime.title}</strong>

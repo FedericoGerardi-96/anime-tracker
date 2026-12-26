@@ -70,17 +70,18 @@ async function fetchAnilistRelations(animeMalId: number): Promise<RelatedReading
   }));
 }
 
-export async function fetchRelatedReading(animeMalId: number): Promise<RelatedReading[]> {
+export async function fetchRelatedReading(animeMalId: number, useAniList = true): Promise<RelatedReading[]> {
   try {
     return await scrapeMalRelations(animeMalId);
   } catch (error) {
     console.warn(`No se pudieron leer las relaciones de MAL para ${animeMalId}:`, error);
+    if (!useAniList) throw error;
     return fetchAnilistRelations(animeMalId);
   }
 }
 
-export async function refreshStoredRelatedReading(client: SupabaseClient, mediaId: string, animeMalId: number): Promise<RelatedReading[]> {
-  const related = await fetchRelatedReading(animeMalId);
+export async function refreshStoredRelatedReading(client: SupabaseClient, mediaId: string, animeMalId: number, useAniList = true): Promise<RelatedReading[]> {
+  const related = await fetchRelatedReading(animeMalId, useAniList);
   const { error } = await client.from('media').update({ related_reading: related, related_reading_checked_at: new Date().toISOString() }).eq('id', mediaId);
   if (error) throw error;
   return related;

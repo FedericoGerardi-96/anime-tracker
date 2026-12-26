@@ -90,7 +90,8 @@ function variables(type: CatalogMediaType, options: AniListCatalogOptions, inclu
     page: options.page ?? 1,
     perPage: Math.min(options.perPage ?? 24, 50),
     type: type.toUpperCase(),
-    search: options.q || undefined,
+    // AniList ignores case and extra spaces; normalizing lets equal searches share the cache.
+    search: options.q?.trim().replace(/\s+/g, ' ').toLowerCase() || undefined,
     isAdult: includeAdult ? undefined : false,
     genre: options.genre ? options.genre.split(',').filter(Boolean) : undefined,
     excludedGenre: options.excludeGenre ? options.excludeGenre.split(',').filter(Boolean) : undefined,
@@ -112,7 +113,7 @@ async function fetchCatalogPage(type: CatalogMediaType, options: AniListCatalogO
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query: QUERY, variables: variables(type, options, includeAdult, maximumScore) }),
     signal: AbortSignal.timeout(10_000),
-    next: { revalidate: 300 },
+    next: { revalidate: 3600 },
   });
   if (payload.errors?.length || !payload.data?.Page) throw new ProviderRequestError('anilist', 502);
   return payload.data.Page;

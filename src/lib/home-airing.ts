@@ -87,27 +87,28 @@ export function formatHomeAiringTime(airingAt: number, timeZone?: string): strin
 }
 
 export interface PersonalNextAiring extends Omit<HomeAiringTime, "href"> {
+  isAdult: boolean;
   season: string | null;
   seasonYear: number | null;
   coverImage: string | null;
 }
 
-export function parsePersonalNextAirings(result: unknown, ids: ReadonlyArray<number>): PersonalNextAiring[] {
+export function parsePersonalNextAirings(result: unknown, ids: ReadonlyArray<number>): { events: PersonalNextAiring[]; hasNextPage: boolean } {
   if (!result || typeof result !== "object" || !("data" in result) || !result.data || typeof result.data !== "object") throw new Error("Respuesta de horarios inválida");
-  const data = result.data as Record<string, unknown>;
-  return ids.flatMap((id, index) => {
-    const page = data[`m${index}`];
-    if (!page || typeof page !== "object" || !("media" in page) || !Array.isArray(page.media)) throw new Error("Respuesta de horarios inválida");
-    if (!page.media.length) return [];
-    const media: unknown = page.media[0];
-    if (!media || typeof media !== "object" || !("nextAiringEpisode" in media) || !("title" in media) || !media.title || typeof media.title !== "object" || !("season" in media) || !("seasonYear" in media)) throw new Error("Respuesta de horarios inválida");
-    if (media.nextAiringEpisode === null) return [];
+  const page = (result.data as Record<string, unknown>).Page;
+  if (!page || typeof page !== "object" || !("media" in page) || !Array.isArray(page.media) || !("pageInfo" in page) || !page.pageInfo || typeof page.pageInfo !== "object" || !("hasNextPage" in page.pageInfo) || typeof page.pageInfo.hasNextPage !== "boolean") throw new Error("Respuesta de horarios inválida");
+  const pending = new Set(ids);
+  const events = (page.media as unknown[]).flatMap((media) => {
+    if (!media || typeof media !== "object" || !("idMal" in media) || typeof media.idMal !== "number" || !("isAdult" in media) || typeof media.isAdult !== "boolean" || !("nextAiringEpisode" in media) || !("title" in media) || !media.title || typeof media.title !== "object" || !("season" in media) || !("seasonYear" in media)) throw new Error("Respuesta de horarios inválida");
+    const id = media.idMal;
+    if (media.nextAiringEpisode === null || !pending.delete(id)) return [];
     const title = media.title as { english?: unknown; romaji?: unknown };
     const name = [title.english, title.romaji].find((value): value is string => typeof value === "string" && Boolean(value.trim()));
     const airing = media.nextAiringEpisode;
     if (!name || !airing || typeof airing !== "object" || !("airingAt" in airing) || !("episode" in airing) || typeof airing.airingAt !== "number" || !Number.isSafeInteger(airing.airingAt) || airing.airingAt <= 0 || airing.airingAt > 8_640_000_000_000 || typeof airing.episode !== "number" || !Number.isSafeInteger(airing.episode) || airing.episode < 1) throw new Error("Horario inválido");
-    return [{ id, title: name.trim(), airingAt: airing.airingAt, episode: airing.episode, season: typeof media.season === "string" ? media.season : null, seasonYear: typeof media.seasonYear === "number" ? media.seasonYear : null, coverImage: parseCoverImage("coverImage" in media ? media.coverImage : null) }];
+    return [{ id, isAdult: media.isAdult, title: name.trim(), airingAt: airing.airingAt, episode: airing.episode, season: typeof media.season === "string" ? media.season : null, seasonYear: typeof media.seasonYear === "number" ? media.seasonYear : null, coverImage: parseCoverImage("coverImage" in media ? media.coverImage : null) }];
   });
+  return { events, hasNextPage: page.pageInfo.hasNextPage };
 }
 
 export function selectPersonalHomeSchedule(todayEvents: ReadonlyArray<PublicHomeAiring>, nextEvents: ReadonlyArray<PersonalNextAiring>, nowMs: number) {

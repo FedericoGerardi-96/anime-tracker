@@ -15,6 +15,7 @@ function AnimePoster({
 
   return (
     <Link
+      prefetch={false}
       href={`/anime/${anime.mal_id}-${slugify(title)}`}
       className="group flex min-w-0 items-end gap-1 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
     >

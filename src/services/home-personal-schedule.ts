@@ -1,46 +1,66 @@
 import "server-only";
+import { cache } from "react";
 import { getAuthenticatedUser } from "@/services/supabase";
 import { getFavoriteMalIds } from "@/services/favorites";
 import { getHomePublicSchedule } from "@/services/home-public-schedule";
+import { getHomeWatching } from "@/services/home-watching";
 import { providerRead } from "@/services/provider-request";
 import { parsePersonalNextAirings, type PersonalNextAiring } from "@/lib/home-airing";
 
-// The current selection costs 13 complexity points per alias. AniList caps a query
-// at 500; 25 titles cost 325 and leave room for future fields (40 cost 520).
-const PERSONAL_AIRING_BATCH_SIZE = 25;
+const PAGE_SIZE = 50;
+const CACHE_SECONDS = 1800;
 
-export async function getHomePersonalSchedule() {
+// Both home sections share this request-scoped lookup: a single AniList read per visit.
+export const getHomeNextAirings = cache(async () => {
   const user = await getAuthenticatedUser();
   if (!user) throw new Error("Sesión no disponible");
-  const ids = [...new Set((await getFavoriteMalIds(user.id)).filter((id) => Number.isSafeInteger(id) && id > 0))];
-  if (!ids.length) return { empty: true, schedule: null, next: [] as PersonalNextAiring[], nextUnavailable: false };
+  const [favoriteIds, watching] = await Promise.all([getFavoriteMalIds(user.id), getHomeWatching()]);
+  const { next, nextUnavailable } = await getPersonalNextAirings([...favoriteIds, ...watching.watchingIds], true);
+  return { favoriteIds: new Set(favoriteIds), next, nextUnavailable };
+});
 
+export async function getHomePersonalSchedule() {
   const schedulePromise = getHomePublicSchedule().catch(() => null);
-  const { next, nextUnavailable } = await getPersonalNextAirings(ids);
+  const { favoriteIds, next, nextUnavailable } = await getHomeNextAirings();
+  if (!favoriteIds.size) return { empty: true, schedule: null, next: [] as PersonalNextAiring[], nextUnavailable: false };
   const schedule = await schedulePromise;
-  const favoriteIds = new Set(ids);
-  return { empty: false, schedule: schedule && { ...schedule, events: schedule.events.filter((event) => event.malId !== null && favoriteIds.has(event.malId)) }, next, nextUnavailable };
+  return {
+    empty: false,
+    schedule: schedule && { ...schedule, events: schedule.events.filter((event) => event.malId !== null && favoriteIds.has(event.malId)) },
+    next: next.filter((event) => !event.isAdult && favoriteIds.has(event.id)),
+    nextUnavailable,
+  };
 }
 
-// IDs must come from the authenticated user's library. Never cache this across users.
-export async function getPersonalNextAirings(libraryIds: ReadonlyArray<number>) {
-  const ids = [...new Set(libraryIds.filter((id) => Number.isSafeInteger(id) && id > 0))];
+/**
+ * AniList charges its per-minute quota for every root field, aliases included: 25 aliased
+ * `Page` fields cost 25 of the 30 available. Filter by `idMal_in` in one field instead, and
+ * leave out finished titles so a whole library usually fits in the first page.
+ *
+ * The response is public airing data and the cache key is the exact ID list, so an entry only
+ * matches the same library. The time bucket in the query avoids serving a stale entry after
+ * a long pause (Next.js would return it once while revalidating).
+ */
+export async function getPersonalNextAirings(libraryIds: ReadonlyArray<number>, includeAdult = false) {
+  const ids = [...new Set(libraryIds.filter((id) => Number.isSafeInteger(id) && id > 0))].sort((a, b) => a - b);
   const next: PersonalNextAiring[] = [];
   let nextUnavailable = false;
-  // AniList receives bounded batches, never a request per card.
-  for (let offset = 0; offset < ids.length; offset += PERSONAL_AIRING_BATCH_SIZE) {
-    const batch = ids.slice(offset, offset + PERSONAL_AIRING_BATCH_SIZE);
-    const fields = batch.map((id, index) => `m${index}: Page(perPage: 1) { media(idMal: ${id}, type: ANIME, isAdult: false) { idMal season seasonYear title { english romaji } coverImage { medium } nextAiringEpisode { airingAt episode } } }`).join("\n");
-    try {
-      const result = await providerRead<unknown>("anilist", "home-personal-airing", "https://graphql.anilist.co", {
+  if (!ids.length) return { next, nextUnavailable };
+  const bucket = Math.floor(Date.now() / (CACHE_SECONDS * 1000));
+  const query = `# ${bucket}
+query ($ids: [Int], $page: Int) { Page(page: $page, perPage: ${PAGE_SIZE}) { pageInfo { hasNextPage } media(idMal_in: $ids, type: ANIME, status_not_in: [FINISHED, CANCELLED], sort: ID) { idMal isAdult season seasonYear title { english romaji } coverImage { medium } nextAiringEpisode { airingAt episode } } } }`;
+  try {
+    for (let page = 1, hasNextPage = true; hasNextPage; page++) {
+      const result = await providerRead<unknown>("anilist", "personal-airing", "https://graphql.anilist.co", {
         method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ query: `query { ${fields} }` }), cache: "no-store",
+        body: JSON.stringify({ query, variables: { ids, page } }), next: { revalidate: CACHE_SECONDS },
       });
-      next.push(...parsePersonalNextAirings(result, batch));
-    } catch {
-      nextUnavailable = true;
-      break;
+      const parsed = parsePersonalNextAirings(result, ids);
+      next.push(...parsed.events);
+      hasNextPage = parsed.hasNextPage;
     }
+  } catch {
+    nextUnavailable = true;
   }
-  return { next, nextUnavailable };
+  return { next: includeAdult ? next : next.filter((event) => !event.isAdult), nextUnavailable };
 }

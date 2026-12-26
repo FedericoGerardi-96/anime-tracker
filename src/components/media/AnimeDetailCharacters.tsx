@@ -19,6 +19,7 @@ export default async function AnimeDetailCharacters({
               </h2>
             </div>
             <Link
+              prefetch={false}
               href={`/anime/${slug}/characters`}
               className="flex items-center gap-1 text-sm font-medium text-white hover:text-primary"
             >
@@ -28,6 +29,7 @@ export default async function AnimeDetailCharacters({
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
             {mainCharacters.map((character) => (
               <Link
+                prefetch={false}
                 href={`/characters/${character.provider === "myanimelist" ? `mal-${character.malId ?? character.id}` : character.id}-${slugify(character.name)}`}
                 key={`${character.provider}-${character.id}`}
                 className="flex flex-col items-center rounded-2xl p-3 text-center transition hover:scale-105"

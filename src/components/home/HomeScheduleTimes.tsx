@@ -90,6 +90,7 @@ export default function HomeScheduleTimes({
                       {formatHomeAiringTime(event.airingAt)}
                     </time>
                     <Link
+                      prefetch={false}
                       href={`/anime/${event.malId}-${slugify(event.title)}`}
                       className="mt-1 block wrap-break-word text-sm font-bold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                     >
@@ -118,6 +119,7 @@ export default function HomeScheduleTimes({
                 {formatHomeAiringTime(selected.next.airingAt)}
               </time>
               <Link
+                prefetch={false}
                 href={`/anime/${selected.next.id}-${slugify(selected.next.title)}`}
                 className="mt-1 block break-words text-sm font-bold hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
               >

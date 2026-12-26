@@ -69,13 +69,20 @@ export function LibrarySyncProvider({ children }: { children: ReactNode }) {
       queueMicrotask(() => current.refresh());
     });
     refresh.current = () => runner?.refresh();
-    const reconcile = () => { if (canRun()) runner?.refresh(); else runner?.pause(); };
+    // Returning to the tab fires visibilitychange and focus together: refresh once.
+    let reconcileTimer: ReturnType<typeof setTimeout> | undefined;
+    const reconcile = () => {
+      clearTimeout(reconcileTimer);
+      if (canRun()) reconcileTimer = setTimeout(() => { if (canRun()) runner?.refresh(); }, 150);
+      else runner?.pause();
+    };
     document.addEventListener("visibilitychange", reconcile);
     window.addEventListener("online", reconcile);
     window.addEventListener("offline", reconcile);
     window.addEventListener("focus", reconcile);
     return () => {
       disposed = true;
+      clearTimeout(reconcileTimer);
       sessionEpoch.value++;
       refresh.current = () => {};
       runner?.dispose();

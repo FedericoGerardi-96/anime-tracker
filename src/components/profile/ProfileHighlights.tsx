@@ -43,7 +43,7 @@ export default function ProfileHighlights({ items, own, visible }: Readonly<{
                 const href = key === 'character' ? `/characters/${characterId}-${slugify(item.title)}` : `/${key}/${item.external_id}-${slugify(item.title)}`;
                 return (
                   <li key={item.id ?? item.external_id}>
-                    <Link href={href} className={styles.poster}>
+                    <Link prefetch={false} href={href} className={styles.poster}>
                       <ProfileCover src={item.image_url} sizes="(max-width: 640px) 45vw, (max-width: 950px) 25vw, 175px" />
                       <span className={styles.rank}>{item.position + 1}</span>
                       <span className={styles.posterTitle}>{item.title}</span>

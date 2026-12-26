@@ -119,7 +119,7 @@ export default function AnimeCard({
   return (
     <div className="group relative flex flex-col gap-3">
       <div className="relative aspect-2/3 rounded-xl overflow-hidden shadow-xl shadow-black/20">
-        <Link href={`/${type}/${slug}`} aria-label={`Ver ficha de ${title}`} className="absolute inset-0">
+        <Link prefetch={false} href={`/${type}/${slug}`} aria-label={`Ver ficha de ${title}`} className="absolute inset-0">
           {image ? <Image
             src={image}
             alt=""
@@ -186,7 +186,7 @@ export default function AnimeCard({
       </div>
       
       <div className="space-y-2">
-        <Link href={`/${type}/${slug}`} className="block">
+        <Link prefetch={false} href={`/${type}/${slug}`} className="block">
           <h3 className="font-bold text-sm leading-tight line-clamp-1 text-foreground hover:text-primary transition-colors">
             {title}
           </h3>

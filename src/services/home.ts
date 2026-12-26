@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { after } from "next/server";
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { ReadingSuggestion, RelatedReading } from '@/interfaces/related-reading';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
@@ -99,9 +100,10 @@ async function discoverReadingForCompletedAnime(admin: SupabaseClient, userId: s
       .order('score', { ascending: false })
       .limit(8);
     if (error) throw error;
+    // Optional background discovery: MAL only, never spending the AniList quota.
     for (let offset = 0; offset < (data?.length ?? 0); offset += 4) {
       const batch = data!.slice(offset, offset + 4);
-      const results = await Promise.allSettled(batch.map((item) => refreshStoredRelatedReading(admin, item.id, item.mal_id)));
+      const results = await Promise.allSettled(batch.map((item) => refreshStoredRelatedReading(admin, item.id, item.mal_id, false)));
       for (const result of results) if (result.status === 'rejected') console.warn('No se pudo consultar una lectura relacionada:', result.reason);
     }
   } catch (error) {
@@ -115,6 +117,7 @@ export async function getHomeReadingSuggestions(): Promise<ReadingSuggestion[]> 
   const admin = createSupabaseAdminClient();
   const stored = await getStoredReadingSuggestions(admin, user.id);
   if (stored === null || stored.length >= 4) return stored ?? [];
-  await discoverReadingForCompletedAnime(admin, user.id);
-  return (await getStoredReadingSuggestions(admin, user.id)) ?? stored;
+  // Up to eight MAL pages: read them after responding and show the results on the next visit.
+  after(() => discoverReadingForCompletedAnime(admin, user.id));
+  return stored;
 }

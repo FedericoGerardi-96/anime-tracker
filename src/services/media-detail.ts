@@ -79,7 +79,7 @@ const fetchDetail = cache(async (idMal: number, type: 'ANIME' | 'MANGA'): Promis
   const payload = await providerRead<{ data?: { Media?: DetailMedia }; errors?: Array<{ message: string }> }>('anilist', 'detail', ENDPOINT, {
     method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query: QUERY, variables: { idMal, type, includeCharacters: type === 'ANIME' } }),
-    signal: AbortSignal.timeout(10_000), next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(10_000), next: { revalidate: 21600 },
   });
   if (!payload.data?.Media || payload.errors?.length) throw new ProviderRequestError('anilist', 404);
   return payload.data.Media;

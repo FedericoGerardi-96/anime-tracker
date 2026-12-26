@@ -16,7 +16,7 @@ export default async function AnimeRelatedReading({ malId }: Readonly<{ malId: n
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {related.map((item) => (
-          <Link key={item.malId} href={`/manga/${item.malId}-${slugify(item.title)}`} className="group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50">
+          <Link key={item.malId} prefetch={false} href={`/manga/${item.malId}-${slugify(item.title)}`} className="group flex min-w-0 gap-3 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50">
             <div className="relative h-24 w-17 shrink-0 overflow-hidden rounded-lg bg-muted">
               {item.image && <Image src={relatedReadingImage(item.image)} alt="" fill sizes="68px" className="object-cover" />}
             </div>

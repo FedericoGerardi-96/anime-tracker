@@ -7,20 +7,43 @@ export class ProviderRequestError extends Error {
   }
 }
 
+type ReadInit = RequestInit & { next?: { revalidate: number } };
+
+// On globalThis because pages and route handlers are bundled with separate module instances.
+const shared = globalThis as typeof globalThis & { providerReadsInFlight?: Map<string, Promise<unknown>> };
+const inFlight = (shared.providerReadsInFlight ??= new Map());
+
+/**
+ * Cacheable reads that overlap share one request: the cache only helps once the first one ends
+ * (for example, pressing Enter while the suggestions for the same text are still loading).
+ */
+export function providerRead<T>(provider: string, operation: string, url: string | URL, init: ReadInit): Promise<T> {
+  if (!init.next || (init.body && typeof init.body !== 'string') || new Headers(init.headers).has('authorization')) return readWithRetries<T>(provider, operation, url, init);
+  const key = JSON.stringify([provider, init.method ?? 'GET', String(url), init.body ?? null]);
+  const current = inFlight.get(key) as Promise<T> | undefined;
+  if (current) return current;
+  const request = readWithRetries<T>(provider, operation, url, init).finally(() => inFlight.delete(key));
+  inFlight.set(key, request);
+  return request;
+}
+
 // Only use for reads: replaying a mutation after a timeout can duplicate a change.
-export async function providerRead<T>(provider: string, operation: string, url: string | URL, init: RequestInit & { next?: { revalidate: number } }): Promise<T> {
+async function readWithRetries<T>(provider: string, operation: string, url: string | URL, init: ReadInit): Promise<T> {
   const requestId = crypto.randomUUID();
+  let skipCache = false;
   for (let attempt = 1; attempt <= 3; attempt++) {
     const started = Date.now();
     let remaining: string | null = null;
     try {
-      const options = attempt === 1 ? init : { ...init, next: undefined, cache: 'no-store' as const };
-      const response = await fetch(url, { ...options, signal: AbortSignal.timeout(7000) });
+      // Failed responses are not cached; only a malformed 200 needs to bypass the cache.
+      const options: RequestInit = skipCache ? { ...init, next: undefined, cache: 'no-store' as const } : init;
+      const response: Response = await fetch(url, { ...options, signal: AbortSignal.timeout(7000) });
       remaining = response.headers.get('x-ratelimit-remaining');
       const payload = await response.json().catch(() => null);
       const graphError = payload?.errors?.[0];
       const status = response.ok ? (graphError ? Number(graphError.status) || 400 : payload === null ? 502 : 0) : response.status;
       if (status) {
+        skipCache = response.ok;
         const after = response.headers.get('retry-after');
         const reset = Number(response.headers.get('x-ratelimit-reset')) * 1000;
         const wait = after ? (/^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after) - Date.now()) : reset - Date.now();

@@ -61,7 +61,7 @@ test('las sugerencias de manga usan el mismo servicio y devuelven la ficha con s
   const payload = await response.json();
   assert.equal(payload.data[0]?.mal_id, 131446);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0].searchParams.get('limit'), '5');
+  assert.equal(calls[0].searchParams.get('limit'), '24');
 });
 
 test('el catálogo sin búsqueda conserva el filtro predeterminado de MAL', async () => {

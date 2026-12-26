@@ -16,7 +16,7 @@ export default async function HomeReadingSuggestions() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {suggestions.map(({ animeTitle, reading }) => (
-          <Link key={reading.malId} href={`/manga/${reading.malId}-${slugify(reading.title)}`} className="group flex min-w-0 gap-4 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50">
+          <Link key={reading.malId} prefetch={false} href={`/manga/${reading.malId}-${slugify(reading.title)}`} className="group flex min-w-0 gap-4 rounded-2xl border border-border bg-card p-3 transition hover:border-primary/50">
             <div className="relative h-28 w-20 shrink-0 overflow-hidden rounded-xl bg-muted">
               {reading.image && <Image src={relatedReadingImage(reading.image)} alt="" fill sizes="80px" className="object-cover" />}
             </div>

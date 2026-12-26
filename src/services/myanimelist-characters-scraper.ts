@@ -53,9 +53,9 @@ export const scrapeMalAnimeCharacters = unstable_cache(async (animeMalId: number
   });
   if (!characters.length) throw new MalScrapingUnavailableError();
   return characters;
-}, ['mal-anime-characters-v1'], { revalidate: 3600 });
+}, ['mal-anime-characters-v1'], { revalidate: 21600 });
 
-export async function scrapeMalCharacterSearch(query: string): Promise<CharacterSearchResult> {
+export const scrapeMalCharacterSearch = unstable_cache(async (query: string): Promise<CharacterSearchResult> => {
   const $ = cheerio.load(await html(`/character.php?q=${encodeURIComponent(query)}&cat=character`));
   const characters: AnimeCharacter[] = [];
   const seen = new Set<number>();
@@ -83,7 +83,7 @@ export async function scrapeMalCharacterSearch(query: string): Promise<Character
     });
   });
   return { characters, hasNextPage: false };
-}
+}, ['mal-character-search-v1'], { revalidate: 3600 });
 
 function comparableName(value: string) {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(/\s+/).sort().join(' ');
@@ -146,17 +146,19 @@ function appearances($: cheerio.CheerioAPI): CharacterAppearance[] {
   return [...result.values()].slice(0, 25);
 }
 
-async function pictures(malId: number, mainImage: string) {
-  try {
-    const $ = cheerio.load(await html(`/character/${malId}/_/pictures`));
-    return [...new Set($('img').map((_, element) => originalImage($(element).attr('data-src') || $(element).attr('src'))).get()
-      .filter((url) => url.includes('/images/characters/') && url !== mainImage))].slice(0, 12);
-  } catch {
-    return [];
-  }
-}
+// Cached apart from the profile so a failure here is retried instead of stored as an empty gallery.
+const pictures = unstable_cache(async (malId: number): Promise<string[]> => {
+  const $ = cheerio.load(await html(`/character/${malId}/_/pictures`));
+  return [...new Set($('img').map((_, element) => originalImage($(element).attr('data-src') || $(element).attr('src'))).get()
+    .filter((url) => url.includes('/images/characters/')))];
+}, ['mal-character-pictures-v1'], { revalidate: 21600 });
 
 export async function scrapeMalCharacterDetail(malId: number): Promise<CharacterDetail> {
+  const [profile, gallery] = await Promise.all([scrapeMalCharacterProfile(malId), pictures(malId).catch(() => [])]);
+  return { ...profile, pictures: gallery.filter((url) => url !== profile.image).slice(0, 12) };
+}
+
+const scrapeMalCharacterProfile = unstable_cache(async (malId: number): Promise<CharacterDetail> => {
   const $ = cheerio.load(await html(`/character/${malId}`));
   const name = clean($('h1.title-name strong').first().text());
   if (!name) throw new MalScrapingUnavailableError();
@@ -178,6 +180,6 @@ export async function scrapeMalCharacterDetail(malId: number): Promise<Character
     alternativeNames: [], image,
     description, age: description?.match(/(?:^|\n)Age:\s*([^\n]+)/i)?.[1]?.trim() ?? null,
     favorites: Number($('body').text().match(/Member Favorites:\s*([\d,]+)/i)?.[1]?.replaceAll(',', '')) || 0,
-    url: `${MAL_ORIGIN}/character/${malId}`, voiceActors, appearances: appearances($), pictures: await pictures(malId, image), details, birthday,
+    url: `${MAL_ORIGIN}/character/${malId}`, voiceActors, appearances: appearances($), details, birthday,
   };
-}
+}, ['mal-character-profile-v1'], { revalidate: 21600 });

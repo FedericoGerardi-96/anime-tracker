@@ -7,7 +7,7 @@ import { selectRandomWatching } from "@/lib/home-watching-selection";
 
 export const getHomeWatching = cache(async () => {
   const user = await getAuthenticatedUser();
-  if (!user) return { signedIn: false as const, items: [], error: false };
+  if (!user) return { signedIn: false as const, items: [], watchingIds: [] as number[], error: false };
   const supabase = await getSupabaseServer();
   try {
     const data = await readAllPages((from, to) => supabase
@@ -23,8 +23,9 @@ export const getHomeWatching = cache(async () => {
       if (!media || !Number.isSafeInteger(media.mal_id) || media.mal_id <= 0 || typeof media.title !== "string") return [];
       return [{ id: entry.id, episode: Math.max(0, entry.current_episode ?? 0), media }];
     });
-    return { signedIn: true as const, items: selectRandomWatching(candidates, 4, randomInt), error: false };
+    // All IDs, not the random four, so the airing lookup keeps the same cache key between visits.
+    return { signedIn: true as const, items: selectRandomWatching(candidates, 4, randomInt), watchingIds: candidates.map((entry) => entry.media.mal_id), error: false };
   } catch {
-    return { signedIn: true as const, items: [], error: true };
+    return { signedIn: true as const, items: [], watchingIds: [] as number[], error: true };
   }
 });

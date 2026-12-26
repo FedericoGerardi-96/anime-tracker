@@ -71,6 +71,7 @@ export default async function CharactersPage({
         {result.characters.map((character, index) => (
           <Link
             key={character.id}
+            prefetch={false}
             href={`/characters/${character.provider === "myanimelist" ? `mal-${character.malId ?? character.id}` : character.id}-${slugify(character.name)}`}
             className="group overflow-hidden rounded-2xl border border-border bg-card"
           >

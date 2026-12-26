@@ -24,10 +24,13 @@ export async function readInBatches<K, T>(keys: K[], read: (batch: K[]) => Promi
 }>): Promise<T[]> {
   const rows: T[] = [];
   const unique = [...new Set(keys)];
-  for (let start = 0; start < unique.length; start += 100) {
-    const { data, error } = await read(unique.slice(start, start + 100));
-    if (error) throw new Error(error.message);
-    rows.push(...(data ?? []));
+  const batches = Array.from({ length: Math.ceil(unique.length / 100) }, (_, index) => unique.slice(index * 100, (index + 1) * 100));
+  // Independent reads: run a few at a time instead of waiting for each one.
+  for (let start = 0; start < batches.length; start += 6) {
+    for (const { data, error } of await Promise.all(batches.slice(start, start + 6).map((batch) => read(batch)))) {
+      if (error) throw new Error(error.message);
+      rows.push(...(data ?? []));
+    }
   }
   return rows;
 }

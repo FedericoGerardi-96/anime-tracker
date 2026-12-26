@@ -24,9 +24,10 @@ export async function getCalendarNext(now: number, libraryIds: ReadonlyArray<num
   }
 
   // Future events sorted by time, without a season or upper date bound.
-  // Minute buckets allow public caching while the client excludes elapsed events.
-  const start = Math.floor(now / 60_000) * 60;
-  const pageCount = 4;
+  // Half-hour buckets allow public caching while the client excludes elapsed events.
+  // One page is enough to know what comes next, and AniList charges quota per page.
+  const start = Math.floor(now / 1_800_000) * 1800;
+  const pageCount = 1;
   const pages = Array.from({ length: pageCount }, (_, i) =>
     `p${i + 1}: Page(page: ${i + 1}, perPage: 50) { pageInfo { hasNextPage } airingSchedules(airingAt_greater: $start, sort: TIME) { id airingAt episode media { idMal isAdult title { english romaji } coverImage { medium } } } }`,
   ).join('\n');
@@ -34,7 +35,7 @@ export async function getCalendarNext(now: number, libraryIds: ReadonlyArray<num
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify({ query: `query ($start: Int!) { ${pages} }`, variables: { start } }),
-    next: { revalidate: 60 },
+    next: { revalidate: 1800 },
   });
   const result = parsePublicHomeAirings(response, pageCount);
   return {

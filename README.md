@@ -99,7 +99,8 @@ Abrir `http://localhost:3000` si el servidor usa el puerto predeterminado. `pnpm
 | `node --test tests/pending-library-sync.test.mjs` | Pruebas de sincronización pendiente |
 | `node --test tests/home-airing.test.mjs` | Validación y zonas horarias de emisiones de Inicio (Node.js 24) |
 | `node --test tests/calendar-next.test.mjs` | Próxima emisión desde ahora, modos público/personal y fallos (Node.js 24) |
-| `node --test tests/personal-next-airings.test.mjs` | Tandas personales dentro del límite de AniList, bibliotecas grandes y fallos (Node.js 24) |
+| `node --test tests/personal-next-airings.test.mjs` | Emisiones de la biblioteca con una unidad de cuota de AniList por página, bibliotecas grandes y fallos (Node.js 24) |
+| `node --test tests/provider-request.test.mjs` | Lecturas simultáneas compartidas, 429 y reintentos de proveedores |
 | `node --test tests/catalog-filter-navigation.test.mjs` | Parámetros y compatibilidad de filtros del catálogo (Node.js 24) |
 | `node --test tests/mal-manga-search.test.mjs` | Búsqueda explícita de manga en MAL, sugerencias y filtro del ranking |
 | `node --test tests/adult-search-preference.test.mjs` | Preferencia +18, sesión, errores de guardado y consultas de ambos proveedores |

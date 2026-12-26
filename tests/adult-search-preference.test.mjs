@@ -76,11 +76,14 @@ for (const provider of ['anilist', 'myanimelist']) {
         const request = calls.at(-1);
         if (provider === 'anilist') {
           assert.equal(request.type, type.toUpperCase());
-          assert.equal(request.perPage, 5);
+          // The same request as the first results page, so Enter is served from the cache.
+          assert.equal(request.perPage, 24);
+          assert.equal(request.page, 1);
+          assert.equal(request.search, 'título');
           assert.equal(request.isAdult, allowed ? undefined : false);
         } else {
           assert.equal(request.pathname, `/v2/${type}`);
-          assert.equal(request.searchParams.get('limit'), '5');
+          assert.equal(request.searchParams.get('limit'), '24');
           assert.equal(request.searchParams.get('nsfw'), String(allowed));
         }
       }
