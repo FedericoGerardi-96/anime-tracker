@@ -2,9 +2,9 @@
 
 ### Copias de seguridad en Google Drive · 26 de diciembre de 2026
 
-Una tarea programada en la PC de Fede guarda una copia por día con `scripts/respaldo.mjs`. Detalle, límites y restauración en [respaldo.md](respaldo.md). Se restauró una copia real en un Postgres embebido y las 14 tablas quedaron idénticas; el esquema se reconstruyó igual con tablas de prueba. No se probó restaurar sobre un proyecto de Supabase real.
+Una tarea programada en la PC de Fede guarda una copia por día con `scripts/respaldo.mjs`. Detalle, límites y restauración en [respaldo.md](respaldo.md). La migración está aplicada y `supabase/esquema.sql` guarda la estructura real. A partir de una sola copia se reconstruyó todo en un Postgres embebido: el esquema quedó equivalente y las 14 tablas, las cuentas y la imagen volvieron completas; solo cambian los enlaces de listas compartidas. No se probó sobre un proyecto de Supabase nuevo.
 
-Pendiente: aplicar `202612270001_backup_schema.sql` y guardar `supabase/esquema.sql`.
+Pendiente: después de cada migración, repetir `node scripts/respaldo.mjs esquema`.
 
 ### Llamadas repetidas en personajes, fichas y búsquedas · 26 de diciembre de 2026
 

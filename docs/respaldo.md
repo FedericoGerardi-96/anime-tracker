@@ -12,7 +12,7 @@ Se conservan los últimos 14 días con copia y la primera de cada mes.
 
 ## Puesta en marcha
 
-1. Ejecutar `supabase/migrations/202612270001_backup_schema.sql` en el SQL Editor de Supabase. Agrega una función que solo lee la estructura. Hasta entonces, las copias tienen los datos pero no el esquema.
+1. Ejecutar `supabase/migrations/202612270001_backup_schema.sql` en el SQL Editor de Supabase. Agrega una función que solo lee la estructura. Ya está aplicada en el proyecto actual (26 de diciembre de 2026).
 2. `node scripts/respaldo.mjs esquema` escribe `supabase/esquema.sql`. Repetirlo después de cada migración.
 3. En una PC nueva: `powershell -ExecutionPolicy Bypass -File scripts\programar-respaldo.ps1`, con `-Carpeta` si Drive usa otra ruta.
 

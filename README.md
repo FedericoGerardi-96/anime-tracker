@@ -78,7 +78,7 @@ pnpm dev
 
 La URL de Supabase incluida en el ejemplo debe reemplazarse por la del entorno elegido. El ejemplo enumera variables públicas de Supabase, clave de servicio para operaciones de servidor, clientes OAuth y claves de cifrado de MAL/AniList. Nunca versionar credenciales reales. Las URI de retorno deben coincidir con la configuración de cada proveedor.
 
-Las banderas `FAVORITES_RPC_ENABLED`, `LISTS_RPC_ENABLED` y `LIBRARY_FILTERS_RPC_ENABLED` solo se activan si existen sus funciones de base de datos. El repositorio no incluye un procedimiento completo para reconstruir todo el esquema Supabase desde cero; no asumir que instalar dependencias o aplicar una sola migración basta.
+Las banderas `FAVORITES_RPC_ENABLED`, `LISTS_RPC_ENABLED` y `LIBRARY_FILTERS_RPC_ENABLED` solo se activan si existen sus funciones de base de datos. Para reconstruir el esquema de Supabase desde cero se usa `supabase/esquema.sql`; ver [Copias de seguridad](docs/respaldo.md).
 
 Abrir `http://localhost:3000` si el servidor usa el puerto predeterminado. `pnpm dev` ejecuta `scripts/dev.mjs`, que genera el subconjunto de iconos antes de iniciar Next.js.
 
