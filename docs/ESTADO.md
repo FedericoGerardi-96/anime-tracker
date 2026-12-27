@@ -1,5 +1,11 @@
 # Estado de AniTrack y continuidad entre chats
 
+### Copias de seguridad en Google Drive · 26 de diciembre de 2026
+
+Una tarea programada en la PC de Fede guarda una copia por día con `scripts/respaldo.mjs`. Detalle, límites y restauración en [respaldo.md](respaldo.md). Se restauró una copia real en un Postgres embebido y las 14 tablas quedaron idénticas; el esquema se reconstruyó igual con tablas de prueba. No se probó restaurar sobre un proyecto de Supabase real.
+
+Pendiente: aplicar `202612270001_backup_schema.sql` y guardar `supabase/esquema.sql`.
+
 ### Llamadas repetidas en personajes, fichas y búsquedas · 26 de diciembre de 2026
 
 Revisión acotada de Inicio, listados, fichas, personajes y Mis listas. Mis listas consulta solo Supabase.
